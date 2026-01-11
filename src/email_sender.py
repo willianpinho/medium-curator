@@ -154,15 +154,16 @@ class EmailSender:
                 return EmailConfig(**data)
 
         # Fall back to environment variables
+        smtp_port_str = os.getenv("SMTP_PORT", "") or "587"
         return EmailConfig(
             provider=os.getenv("EMAIL_PROVIDER", "smtp"),
             recipient=os.getenv("EMAIL_RECIPIENT", ""),
             sender=os.getenv("EMAIL_SENDER", ""),
-            smtp_host=os.getenv("SMTP_HOST", "smtp.gmail.com"),
-            smtp_port=int(os.getenv("SMTP_PORT", "587")),
+            smtp_host=os.getenv("SMTP_HOST") or "smtp.gmail.com",
+            smtp_port=int(smtp_port_str),
             smtp_user=os.getenv("SMTP_USER", ""),
             smtp_password=os.getenv("SMTP_PASSWORD", ""),
-            api_key=os.getenv("EMAIL_API_KEY", ""),
+            api_key=os.getenv("EMAIL_API_KEY") or os.getenv("RESEND_API_KEY", ""),
         )
 
     def _get_provider(self) -> EmailProvider:
