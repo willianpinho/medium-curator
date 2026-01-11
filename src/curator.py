@@ -162,11 +162,11 @@ class MediumCurator:
             negative = config.get("negative_keywords", [])
 
             # Check for negative keywords first
-            if any(neg.lower() in text for neg in negative):
+            if any(str(neg).lower() in text for neg in negative):
                 continue
 
             # Count keyword matches
-            matches = sum(1 for kw in keywords if kw.lower() in text)
+            matches = sum(1 for kw in keywords if str(kw).lower() in text)
             if matches > 0:
                 # Diminishing returns for multiple matches
                 category_score = weight * min(matches / len(keywords) * 2, 1.0)
