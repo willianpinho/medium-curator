@@ -158,7 +158,7 @@ Examples:
             recipient=args.email,
             dry_run=args.dry_run
         ))
-        return 0 if count > 0 else 1
+        return 0  # Success even with 0 articles (not an error)
     except KeyboardInterrupt:
         print("\nCuration cancelled by user")
         return 130
