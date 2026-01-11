@@ -1,0 +1,202 @@
+# Medium Curator - Interest Configuration
+# Last updated: 2025-01-11
+# Owner: willianpinho
+
+# Scoring weights (higher = more important)
+scoring:
+  min_score_threshold: 60  # Minimum score to include in digest
+  max_articles_per_digest: 20
+
+# Interest categories with keywords and weights
+categories:
+  # Highest Priority - Money & Business
+  wealth_building:
+    weight: 100
+    keywords:
+      - passive income
+      - micro-saas
+      - microsaas
+      - solopreneur
+      - startup ideas
+      - revenue
+      - millionaire
+      - billionaire
+      - side hustle
+      - making money
+      - ARR
+      - MRR
+      - monetization
+      - saas business
+      - indie hacker
+      - bootstrapped
+    negative_keywords:
+      - crypto scam
+      - get rich quick
+      - MLM
+
+  # Claude Code & AI Agents
+  ai_agents:
+    weight: 95
+    keywords:
+      - claude code
+      - claude desktop
+      - mcp server
+      - model context protocol
+      - subagents
+      - ai agents
+      - autonomous agents
+      - agentic ai
+      - ai coding
+      - coding agents
+      - ai assistant
+      - llm agents
+      - langchain
+      - llamaindex
+      - crewai
+      - autogen
+
+  # AI Tools & Automation
+  ai_tools:
+    weight: 90
+    keywords:
+      - ai tools
+      - n8n
+      - workflow automation
+      - zapier alternative
+      - automation
+      - productivity tools
+      - ai productivity
+      - chatgpt
+      - gpt-4
+      - gpt-5
+      - openai
+      - anthropic
+      - gemini
+      - prompt engineering
+      - prompts
+
+  # Developer Tools (CLI focused)
+  dev_tools:
+    weight: 85
+    keywords:
+      - cli tools
+      - terminal
+      - command line
+      - bash alternative
+      - developer tools
+      - dev tools
+      - open source
+      - github repos
+      - rust cli
+      - modern cli
+      - fzf
+      - ripgrep
+      - zoxide
+      - starship
+      - nushell
+
+  # Software Engineering Excellence
+  software_engineering:
+    weight: 80
+    keywords:
+      - senior engineer
+      - staff engineer
+      - software architecture
+      - system design
+      - code review
+      - spec-driven
+      - best practices
+      - clean code
+      - design patterns
+      - microservices
+      - backend
+      - frontend
+
+  # Emerging Tech & Innovation
+  emerging_tech:
+    weight: 75
+    keywords:
+      - cutting edge
+      - new technology
+      - emerging
+      - 2025
+      - 2026
+      - future
+      - innovation
+      - breakthrough
+      - revolutionary
+      - game changer
+
+  # Platform Specific (Mac/iPhone)
+  platform_tools:
+    weight: 70
+    keywords:
+      - macos
+      - mac apps
+      - iphone
+      - ios
+      - apple
+      - shortcuts
+      - raycast
+      - homebrew
+      - self-hosting
+
+  # Investment & Finance
+  investing:
+    weight: 65
+    keywords:
+      - investing
+      - stocks
+      - trading
+      - portfolio
+      - financial freedom
+      - wealth
+      - compound interest
+      - etf
+      - index fund
+
+# Publications to prioritize (Medium publications)
+priority_publications:
+  - Towards Data Science
+  - Better Programming
+  - Level Up Coding
+  - JavaScript in Plain English
+  - AI in Plain English
+  - Startup Stash
+  - Venture Magazine
+  - Stackademic
+  - GitConnected
+  - Coding Nexus
+
+# Authors to always include (based on your curated links)
+priority_authors:
+  - joe.njenga
+  - alirezarezvani
+  - sevakavakians
+  - lausena
+  - bhavyansh001
+
+# Tags to follow on Medium
+medium_tags:
+  - artificial-intelligence
+  - machine-learning
+  - programming
+  - software-engineering
+  - startup
+  - entrepreneurship
+  - python
+  - javascript
+  - typescript
+  - productivity
+  - automation
+  - cli
+  - developer-tools
+  - saas
+  - indie-hacking
+
+# Email configuration
+email:
+  recipient: "willianpinho@gmail.com"  # Update with your email
+  subject_template: "Medium Digest - {date} - {count} articles curated"
+  schedule: "08:00"  # Daily at 8 AM
+  timezone: "America/Sao_Paulo"

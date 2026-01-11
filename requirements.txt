@@ -1,0 +1,19 @@
+# Medium Curator Dependencies
+# Install: pip install -r requirements.txt
+
+# Core
+aiohttp>=3.9.0
+feedparser>=6.0.0
+beautifulsoup4>=4.12.0
+pyyaml>=6.0.0
+lxml>=5.0.0
+
+# AI Scoring (optional but recommended)
+anthropic>=0.18.0
+
+# Email Providers (choose one)
+resend>=0.7.0  # Recommended: simple and reliable
+# sendgrid>=6.0.0  # Alternative
+
+# Development
+python-dotenv>=1.0.0
