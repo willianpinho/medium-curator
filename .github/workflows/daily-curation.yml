@@ -14,7 +14,7 @@ on:
       days_back:
         description: 'Number of days to look back'
         required: false
-        default: '2'
+        default: '3'
       dry_run:
         description: 'Dry run (no email)'
         required: false
@@ -65,7 +65,7 @@ jobs:
           # AI Scoring (optional)
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          DAYS="${{ github.event.inputs.days_back || '2' }}"
+          DAYS="${{ github.event.inputs.days_back || '3' }}"
           DRY_RUN="${{ github.event.inputs.dry_run || 'false' }}"
 
           if [ "$DRY_RUN" = "true" ]; then

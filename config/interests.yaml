@@ -4,8 +4,8 @@
 
 # Scoring weights (higher = more important)
 scoring:
-  min_score_threshold: 35  # Minimum score to include in digest
-  max_articles_per_digest: 25
+  min_score_threshold: 20  # Minimum score to include in digest
+  max_articles_per_digest: 30
 
 # Interest categories with keywords and weights
 categories:
