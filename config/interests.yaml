@@ -1,11 +1,12 @@
 # Medium Curator - Interest Configuration
-# Last updated: 2025-01-11
+# Last updated: 2025-01-12
 # Owner: willianpinho
+# EXPANDED VERSION - Much broader coverage
 
 # Scoring weights (higher = more important)
 scoring:
-  min_score_threshold: 20  # Minimum score to include in digest
-  max_articles_per_digest: 30
+  min_score_threshold: 15  # Lower threshold for more articles
+  max_articles_per_digest: 40
 
 # Interest categories with keywords and weights
 categories:
@@ -29,15 +30,35 @@ categories:
       - saas business
       - indie hacker
       - bootstrapped
+      - profit
+      - income stream
+      - financial independence
+      - FIRE
+      - wealth building
+      - rich
+      - money
+      - earning
+      - business idea
+      - online business
+      - digital products
+      - sell online
+      - e-commerce
+      - dropshipping
+      - affiliate
+      - freelance
+      - consulting
+      - agency
     negative_keywords:
       - crypto scam
       - get rich quick
       - MLM
+      - pyramid
 
   # Claude Code & AI Agents
   ai_agents:
     weight: 95
     keywords:
+      - claude
       - claude code
       - claude desktop
       - mcp server
@@ -54,6 +75,15 @@ categories:
       - llamaindex
       - crewai
       - autogen
+      - cursor
+      - copilot
+      - github copilot
+      - codeium
+      - tabnine
+      - ai pair programming
+      - vibe coding
+      - ai developer
+      - windsurf
 
   # AI Tools & Automation
   ai_tools:
@@ -62,7 +92,8 @@ categories:
       - ai tools
       - n8n
       - workflow automation
-      - zapier alternative
+      - zapier
+      - make.com
       - automation
       - productivity tools
       - ai productivity
@@ -74,6 +105,21 @@ categories:
       - gemini
       - prompt engineering
       - prompts
+      - ai workflow
+      - no-code
+      - low-code
+      - automate
+      - bot
+      - script
+      - ai app
+      - ai tool
+      - llm
+      - large language model
+      - neural network
+      - deep learning
+      - machine learning
+      - ml
+      - ai
 
   # Developer Tools (CLI focused)
   dev_tools:
@@ -82,11 +128,15 @@ categories:
       - cli tools
       - terminal
       - command line
-      - bash alternative
+      - bash
+      - shell
+      - zsh
+      - powershell
       - developer tools
       - dev tools
       - open source
-      - github repos
+      - github
+      - git
       - rust cli
       - modern cli
       - fzf
@@ -94,6 +144,23 @@ categories:
       - zoxide
       - starship
       - nushell
+      - warp terminal
+      - iterm
+      - alacritty
+      - neovim
+      - vim
+      - vscode
+      - ide
+      - editor
+      - dotfiles
+      - homebrew
+      - brew
+      - package manager
+      - npm
+      - pnpm
+      - yarn
+      - pip
+      - cargo
 
   # Software Engineering Excellence
   software_engineering:
@@ -101,6 +168,7 @@ categories:
     keywords:
       - senior engineer
       - staff engineer
+      - principal engineer
       - software architecture
       - system design
       - code review
@@ -111,6 +179,28 @@ categories:
       - microservices
       - backend
       - frontend
+      - fullstack
+      - api
+      - rest api
+      - graphql
+      - database
+      - sql
+      - nosql
+      - redis
+      - postgresql
+      - mongodb
+      - docker
+      - kubernetes
+      - k8s
+      - devops
+      - ci/cd
+      - testing
+      - tdd
+      - refactoring
+      - technical debt
+      - scalability
+      - performance
+      - optimization
 
   # Emerging Tech & Innovation
   emerging_tech:
@@ -119,31 +209,56 @@ categories:
       - cutting edge
       - new technology
       - emerging
-      - 2025
-      - 2026
+      - "2025"
+      - "2026"
       - future
       - innovation
       - breakthrough
       - revolutionary
       - game changer
+      - trending
+      - next big thing
+      - disruption
+      - disruptive
+      - web3
+      - blockchain
+      - crypto
+      - nft
+      - metaverse
+      - ar
+      - vr
+      - quantum
+      - edge computing
+      - iot
+      - 5g
 
-  # Platform Specific (Mac/iPhone)
+  # Platform Specific (Mac/iPhone/Windows)
   platform_tools:
     weight: 70
     keywords:
       - macos
       - mac apps
+      - mac tips
       - iphone
       - ios
       - apple
       - shortcuts
       - raycast
+      - alfred
       - homebrew
       - self-hosting
+      - windows
+      - windows 11
+      - wsl
+      - linux
+      - ubuntu
+      - android
+      - mobile app
+      - desktop app
 
   # Investment & Finance
   investing:
-    weight: 65
+    weight: 70
     keywords:
       - investing
       - stocks
@@ -154,6 +269,114 @@ categories:
       - compound interest
       - etf
       - index fund
+      - dividend
+      - real estate
+      - retirement
+      - 401k
+      - ira
+      - savings
+      - budget
+      - personal finance
+      - fintech
+      - banking
+      - credit
+      - debt free
+
+  # Productivity & Self Improvement
+  productivity:
+    weight: 75
+    keywords:
+      - productivity
+      - time management
+      - efficiency
+      - workflow
+      - habits
+      - routine
+      - morning routine
+      - deep work
+      - focus
+      - concentration
+      - pomodoro
+      - gtd
+      - getting things done
+      - notion
+      - obsidian
+      - roam
+      - second brain
+      - pkm
+      - personal knowledge
+      - note-taking
+      - journaling
+      - goal setting
+      - life hack
+      - optimization
+      - self improvement
+      - personal development
+      - growth mindset
+      - learning
+      - skills
+      - career
+      - success
+
+  # Business & Work
+  business:
+    weight: 70
+    keywords:
+      - business
+      - startup
+      - entrepreneur
+      - founder
+      - ceo
+      - leadership
+      - management
+      - team
+      - hiring
+      - remote work
+      - work from home
+      - freelancing
+      - consulting
+      - marketing
+      - sales
+      - growth
+      - strategy
+      - product
+      - product management
+      - agile
+      - scrum
+      - okr
+      - kpi
+      - metrics
+      - analytics
+      - data-driven
+      - decision making
+
+  # Technology General
+  technology:
+    weight: 65
+    keywords:
+      - technology
+      - tech
+      - software
+      - hardware
+      - gadget
+      - device
+      - app
+      - application
+      - platform
+      - service
+      - cloud
+      - aws
+      - azure
+      - gcp
+      - saas
+      - paas
+      - iaas
+      - infrastructure
+      - network
+      - security
+      - cybersecurity
+      - privacy
+      - data
 
 # Publications to prioritize (Medium publications)
 priority_publications:
@@ -167,6 +390,16 @@ priority_publications:
   - Stackademic
   - GitConnected
   - Coding Nexus
+  - The Startup
+  - Entrepreneur's Handbook
+  - Better Humans
+  - Personal Growth
+  - Mind Cafe
+  - The Ascent
+  - DataDrivenInvestor
+  - HackerNoon
+  - freeCodeCamp
+  - UX Collective
 
 # Authors to always include (based on your curated links)
 priority_authors:
@@ -175,28 +408,106 @@ priority_authors:
   - sevakavakians
   - lausena
   - bhavyansh001
+  - kenji-onisuka
+  - jsmanifest
+  - techlatest.net
 
-# Tags to follow on Medium
+# Tags to follow on Medium (MASSIVELY EXPANDED)
 medium_tags:
+  # AI & ML
   - artificial-intelligence
   - machine-learning
+  - deep-learning
+  - data-science
+  - chatgpt
+  - openai
+  - llm
+  - generative-ai
+  - ai-tools
+  - prompt-engineering
+
+  # Programming Languages
   - programming
-  - software-engineering
-  - startup
-  - entrepreneurship
   - python
   - javascript
   - typescript
-  - productivity
-  - automation
-  - cli
+  - golang
+  - rust
+  - java
+  - nodejs
+  - react
+  - nextjs
+
+  # Software Development
+  - software-engineering
+  - software-development
+  - web-development
+  - backend
+  - frontend
+  - api
+  - devops
+  - cloud-computing
+  - aws
+  - docker
+
+  # Developer Tools
   - developer-tools
+  - cli
+  - terminal
+  - git
+  - github
+  - vscode
+  - automation
+
+  # Business & Startups
+  - startup
+  - entrepreneurship
+  - business
   - saas
   - indie-hacking
+  - side-hustle
+  - passive-income
+  - online-business
+  - freelancing
+  - solopreneur
+
+  # Productivity
+  - productivity
+  - self-improvement
+  - personal-development
+  - time-management
+  - habits
+  - goals
+  - motivation
+  - success
+  - career
+  - work
+
+  # Finance
+  - finance
+  - investing
+  - money
+  - personal-finance
+  - financial-independence
+  - wealth
+
+  # Technology
+  - technology
+  - tech
+  - innovation
+  - future
+  - trends
+
+  # Work & Life
+  - remote-work
+  - work-life-balance
+  - leadership
+  - management
+  - hiring
 
 # Email configuration
 email:
-  recipient: "willianpinho@gmail.com"  # Update with your email
+  recipient: "willianpinho@gmail.com"
   subject_template: "Medium Digest - {date} - {count} articles curated"
-  schedule: "08:00"  # Daily at 8 AM
+  schedule: "08:00"
   timezone: "America/Sao_Paulo"

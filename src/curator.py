@@ -276,21 +276,52 @@ class MediumCurator:
 
         return unique_articles
 
-    async def curate(self, days_back: int = 1) -> list[Article]:
+    async def curate(self, days_back: int = 1, use_scraper: bool = True) -> list[Article]:
         """
         Main curation pipeline.
 
-        1. Fetch articles from all sources
-        2. Filter by date
-        3. Score each article
-        4. Filter by minimum score
-        5. Return top articles
+        1. Fetch articles from RSS feeds
+        2. Fetch articles from web scraper (Featured, Topics)
+        3. Filter by date
+        4. Score each article
+        5. Filter by minimum score
+        6. Return top articles
         """
         print(f"Fetching articles from the last {days_back} day(s)...")
 
-        # Fetch all articles
+        # Fetch from RSS feeds
         articles = await self.fetch_all_feeds()
-        print(f"Found {len(articles)} total articles")
+        print(f"Found {len(articles)} articles from RSS feeds")
+
+        # Fetch from web scraper (Featured + Topics)
+        if use_scraper:
+            try:
+                from medium_scraper import MediumScraper
+                scraper = MediumScraper()
+                scraped = await scraper.scrape_all()
+
+                # Convert scraped articles to Article format
+                for s in scraped:
+                    # Skip if already have this URL
+                    if any(a.url == s.url for a in articles):
+                        continue
+
+                    article = Article(
+                        url=s.url,
+                        title=s.title,
+                        author=s.author,
+                        publication=s.publication or s.source,
+                        summary=s.summary,
+                        published_date=datetime.now(),  # Scraped don't have dates
+                        reading_time=s.reading_time,
+                        claps=s.claps,
+                        tags=s.tags
+                    )
+                    articles.append(article)
+
+                print(f"After scraper: {len(articles)} total articles")
+            except Exception as e:
+                print(f"Scraper error (continuing with RSS only): {e}")
 
         # Filter by date
         cutoff = datetime.now() - timedelta(days=days_back)
