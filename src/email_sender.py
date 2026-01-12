@@ -39,7 +39,7 @@ class EmailProvider(ABC):
     """Abstract base class for email providers."""
 
     @abstractmethod
-    def send(self, to: str, subject: str, html_body: str, text_body: str) -> bool:
+    def send(self, to: str, subject: str, html_body: str, text_body: str, attachments: list = None) -> bool:
         """Send an email. Returns True on success."""
         pass
 
@@ -50,16 +50,35 @@ class SMTPProvider(EmailProvider):
     def __init__(self, config: EmailConfig):
         self.config = config
 
-    def send(self, to: str, subject: str, html_body: str, text_body: str) -> bool:
+    def send(self, to: str, subject: str, html_body: str, text_body: str, attachments: list = None) -> bool:
+        from email.mime.base import MIMEBase
+        from email import encoders
+
         try:
-            msg = MIMEMultipart("alternative")
+            msg = MIMEMultipart("mixed")
             msg["Subject"] = subject
             msg["From"] = f"{self.config.sender_name} <{self.config.sender}>"
             msg["To"] = to
 
-            # Attach both plain text and HTML versions
-            msg.attach(MIMEText(text_body, "plain"))
-            msg.attach(MIMEText(html_body, "html"))
+            # Create alternative part for text/html
+            alt_part = MIMEMultipart("alternative")
+            alt_part.attach(MIMEText(text_body, "plain"))
+            alt_part.attach(MIMEText(html_body, "html"))
+            msg.attach(alt_part)
+
+            # Add attachments
+            if attachments:
+                for attachment in attachments:
+                    filepath = Path(attachment["path"])
+                    if filepath.exists():
+                        part = MIMEBase("application", "octet-stream")
+                        part.set_payload(filepath.read_bytes())
+                        encoders.encode_base64(part)
+                        part.add_header(
+                            "Content-Disposition",
+                            f"attachment; filename={attachment['filename']}"
+                        )
+                        msg.attach(part)
 
             # Connect and send
             if self.config.smtp_use_tls:
@@ -85,7 +104,8 @@ class ResendProvider(EmailProvider):
         self.config = config
         self.api_key = config.api_key or os.getenv("RESEND_API_KEY")
 
-    def send(self, to: str, subject: str, html_body: str, text_body: str) -> bool:
+    def send(self, to: str, subject: str, html_body: str, text_body: str, attachments: list = None) -> bool:
+        import base64
         try:
             import resend
             resend.api_key = self.api_key
@@ -97,6 +117,20 @@ class ResendProvider(EmailProvider):
                 "html": html_body,
                 "text": text_body,
             }
+
+            # Add attachments (Resend format)
+            if attachments:
+                resend_attachments = []
+                for attachment in attachments:
+                    filepath = Path(attachment["path"])
+                    if filepath.exists():
+                        content = filepath.read_bytes()
+                        resend_attachments.append({
+                            "filename": attachment["filename"],
+                            "content": list(content),  # Resend expects list of bytes
+                        })
+                if resend_attachments:
+                    params["attachments"] = resend_attachments
 
             resend.Emails.send(params)
             return True
@@ -113,10 +147,11 @@ class SendGridProvider(EmailProvider):
         self.config = config
         self.api_key = config.api_key or os.getenv("SENDGRID_API_KEY")
 
-    def send(self, to: str, subject: str, html_body: str, text_body: str) -> bool:
+    def send(self, to: str, subject: str, html_body: str, text_body: str, attachments: list = None) -> bool:
+        import base64
         try:
             from sendgrid import SendGridAPIClient
-            from sendgrid.helpers.mail import Mail, Email, To, Content
+            from sendgrid.helpers.mail import Mail, Email, To, Content, Attachment, FileContent, FileName, FileType, Disposition
 
             message = Mail(
                 from_email=Email(self.config.sender, self.config.sender_name),
@@ -125,6 +160,21 @@ class SendGridProvider(EmailProvider):
             )
             message.add_content(Content("text/plain", text_body))
             message.add_content(Content("text/html", html_body))
+
+            # Add attachments
+            if attachments:
+                for attachment in attachments:
+                    filepath = Path(attachment["path"])
+                    if filepath.exists():
+                        content = filepath.read_bytes()
+                        encoded = base64.b64encode(content).decode()
+                        sg_attachment = Attachment(
+                            FileContent(encoded),
+                            FileName(attachment["filename"]),
+                            FileType("text/plain"),
+                            Disposition("attachment")
+                        )
+                        message.add_attachment(sg_attachment)
 
             sg = SendGridAPIClient(self.api_key)
             response = sg.send(message)
@@ -390,9 +440,19 @@ class EmailSender:
 
         return "\n".join(lines)
 
-    def send_digest(self, articles: list, recipient: Optional[str] = None) -> bool:
+    def send_digest(
+        self,
+        articles: list,
+        recipient: Optional[str] = None,
+        attachments: list = None
+    ) -> bool:
         """
         Send digest email with curated articles.
+
+        Args:
+            articles: List of Article objects
+            recipient: Email recipient (optional, uses config if not provided)
+            attachments: List of dicts with 'path' and 'filename' keys
 
         Returns True on success.
         """
@@ -404,13 +464,15 @@ class EmailSender:
         date = datetime.now()
         date_str = date.strftime("%Y-%m-%d")
 
-        subject = f"Medium Digest - {date_str} - {len(articles)} articles curated"
+        subject = f"[Medium Curator] - {date_str} - {len(articles)} Artigos"
         html_body, text_body = self.render_digest(articles, date)
 
-        success = self.provider.send(recipient, subject, html_body, text_body)
+        success = self.provider.send(recipient, subject, html_body, text_body, attachments)
 
         if success:
             print(f"Digest sent successfully to {recipient}")
+            if attachments:
+                print(f"  Attachments: {[a['filename'] for a in attachments]}")
         else:
             print(f"Failed to send digest to {recipient}")
 

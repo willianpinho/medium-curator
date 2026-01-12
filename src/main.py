@@ -58,26 +58,8 @@ async def run_curation(
     if len(articles) > 10:
         print(f"\n... and {len(articles) - 10} more articles")
 
-    # Send email if requested
-    if send_email and not dry_run:
-        print("\n" + "-" * 60)
-        print("SENDING EMAIL DIGEST")
-        print("-" * 60)
-
-        sender = EmailSender()
-        success = sender.send_digest(articles, recipient=recipient)
-
-        if success:
-            # Mark articles as sent
-            curator._mark_as_sent([a.id for a in articles])
-            print("Email sent and articles marked as delivered.")
-        else:
-            print("Email delivery failed. Articles will be included in next digest.")
-
-    elif dry_run:
-        print("\n[DRY RUN] Skipping email delivery")
-
-    # Export to markdown for agent improvement reference
+    # Export to markdown BEFORE sending email (so we can attach files)
+    attachments = []
     try:
         from export_digest import export_to_markdown, export_links_only
         print("\n" + "-" * 60)
@@ -88,14 +70,41 @@ async def run_curation(
         md_path = export_to_markdown()
         if md_path:
             print(f"Full digest: {md_path}")
+            attachments.append({
+                "path": md_path,
+                "filename": f"medium-curator-{datetime.now().strftime('%Y-%m-%d')}.md"
+            })
 
         # Export simple links list
         txt_path = export_links_only()
         if txt_path:
             print(f"Links only: {txt_path}")
+            attachments.append({
+                "path": txt_path,
+                "filename": f"medium-links-{datetime.now().strftime('%Y-%m-%d')}.txt"
+            })
 
     except Exception as e:
         print(f"Export error (non-fatal): {e}")
+
+    # Send email if requested
+    if send_email and not dry_run:
+        print("\n" + "-" * 60)
+        print("SENDING EMAIL DIGEST")
+        print("-" * 60)
+
+        sender = EmailSender()
+        success = sender.send_digest(articles, recipient=recipient, attachments=attachments)
+
+        if success:
+            # Mark articles as sent
+            curator._mark_as_sent([a.id for a in articles])
+            print("Email sent and articles marked as delivered.")
+        else:
+            print("Email delivery failed. Articles will be included in next digest.")
+
+    elif dry_run:
+        print("\n[DRY RUN] Skipping email delivery")
 
     return len(articles)
 

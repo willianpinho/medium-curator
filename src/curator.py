@@ -344,10 +344,11 @@ class MediumCurator:
         articles = [a for a in articles if a.score >= min_score]
         print(f"After score filter (>= {min_score}): {len(articles)} articles")
 
-        # Sort by score and limit
+        # Sort by score and limit (0 = unlimited)
         articles.sort(key=lambda a: a.score, reverse=True)
         max_articles = self.config["scoring"]["max_articles_per_digest"]
-        articles = articles[:max_articles]
+        if max_articles > 0:
+            articles = articles[:max_articles]
 
         # Save to database
         for article in articles:
@@ -360,17 +361,30 @@ class MediumCurator:
         """Get articles that haven't been sent yet."""
         conn = sqlite3.connect(self.db_path)
         cursor = conn.cursor()
-        cursor.execute("""
-            SELECT url, title, author, publication, summary, published_date,
-                   reading_time, claps, tags, score, matched_categories
-            FROM articles
-            WHERE sent_at IS NULL AND score >= ?
-            ORDER BY score DESC
-            LIMIT ?
-        """, (
-            self.config["scoring"]["min_score_threshold"],
-            self.config["scoring"]["max_articles_per_digest"]
-        ))
+        max_articles = self.config["scoring"]["max_articles_per_digest"]
+
+        if max_articles > 0:
+            cursor.execute("""
+                SELECT url, title, author, publication, summary, published_date,
+                       reading_time, claps, tags, score, matched_categories
+                FROM articles
+                WHERE sent_at IS NULL AND score >= ?
+                ORDER BY score DESC
+                LIMIT ?
+            """, (
+                self.config["scoring"]["min_score_threshold"],
+                max_articles
+            ))
+        else:
+            cursor.execute("""
+                SELECT url, title, author, publication, summary, published_date,
+                       reading_time, claps, tags, score, matched_categories
+                FROM articles
+                WHERE sent_at IS NULL AND score >= ?
+                ORDER BY score DESC
+            """, (
+                self.config["scoring"]["min_score_threshold"],
+            ))
 
         articles = []
         for row in cursor.fetchall():

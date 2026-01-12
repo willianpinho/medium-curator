@@ -6,7 +6,7 @@
 # Scoring weights (higher = more important)
 scoring:
   min_score_threshold: 15  # Lower threshold for more articles
-  max_articles_per_digest: 40
+  max_articles_per_digest: 0  # 0 = unlimited (send ALL matching articles)
 
 # Interest categories with keywords and weights
 categories:
