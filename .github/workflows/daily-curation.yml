@@ -74,6 +74,12 @@ jobs:
             python src/main.py --days "$DAYS"
           fi
 
+      - name: Export to Markdown
+        run: |
+          mkdir -p output
+          python src/export_digest.py --output output/curated-articles.md
+          python src/export_digest.py --links-only --output output/curated-links.txt
+
       - name: Upload database artifact
         uses: actions/upload-artifact@v4
         with:
@@ -81,10 +87,23 @@ jobs:
           path: data/articles.db
           retention-days: 7
 
+      - name: Upload markdown digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: curated-digest-${{ github.run_number }}
+          path: |
+            output/curated-articles.md
+            output/curated-links.txt
+          retention-days: 30
+
       - name: Summary
         run: |
           echo "## Curation Complete" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- **Date:** $(date -u +"%Y-%m-%d %H:%M UTC")" >> $GITHUB_STEP_SUMMARY
-          echo "- **Days back:** ${{ github.event.inputs.days_back || '1' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Days back:** ${{ github.event.inputs.days_back || '3' }}" >> $GITHUB_STEP_SUMMARY
           echo "- **Dry run:** ${{ github.event.inputs.dry_run || 'false' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Download Artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "- **curated-articles.md** - Full digest with summaries" >> $GITHUB_STEP_SUMMARY
+          echo "- **curated-links.txt** - Quick reference links" >> $GITHUB_STEP_SUMMARY

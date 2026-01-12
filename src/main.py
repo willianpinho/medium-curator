@@ -77,6 +77,26 @@ async def run_curation(
     elif dry_run:
         print("\n[DRY RUN] Skipping email delivery")
 
+    # Export to markdown for agent improvement reference
+    try:
+        from export_digest import export_to_markdown, export_links_only
+        print("\n" + "-" * 60)
+        print("EXPORTING TO MARKDOWN")
+        print("-" * 60)
+
+        # Export full markdown with summaries
+        md_path = export_to_markdown()
+        if md_path:
+            print(f"Full digest: {md_path}")
+
+        # Export simple links list
+        txt_path = export_links_only()
+        if txt_path:
+            print(f"Links only: {txt_path}")
+
+    except Exception as e:
+        print(f"Export error (non-fatal): {e}")
+
     return len(articles)
 
 
