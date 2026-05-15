@@ -1,12 +1,15 @@
 # Medium Curator - Interest Configuration
-# Last updated: 2025-01-12
+# Last updated: 2026-05-15
 # Owner: willianpinho
-# EXPANDED VERSION - Much broader coverage
+# RECALIBRATED for solo founder LATAM/BR -> US remote pivot.
+# Drops ai_agents/ai_tools categories (high volume, low actionable for founder
+# stage). Adds business/wealth/tax-optimization focus. See ADR-0009 in
+# personal-os/decisions/personal/.
 
 # Scoring weights (higher = more important)
 scoring:
-  min_score_threshold: 15  # Lower threshold for more articles
-  max_articles_per_digest: 0  # 0 = unlimited (send ALL matching articles)
+  min_score_threshold: 25 # Raised from 15 to force scorer to be more selective
+  max_articles_per_digest: 40 # Cap total volume (was 0 = unlimited -> 188/day noise)
 
 # Interest categories with keywords and weights
 categories:
@@ -54,72 +57,127 @@ categories:
       - MLM
       - pyramid
 
-  # Claude Code & AI Agents
-  ai_agents:
+  # Bootstrapping & Indie SaaS Economics (NEW)
+  bootstrapping:
     weight: 95
     keywords:
-      - claude
-      - claude code
-      - claude desktop
-      - mcp server
-      - model context protocol
-      - subagents
-      - ai agents
-      - autonomous agents
-      - agentic ai
-      - ai coding
-      - coding agents
-      - ai assistant
-      - llm agents
-      - langchain
-      - llamaindex
-      - crewai
-      - autogen
-      - cursor
-      - copilot
-      - github copilot
-      - codeium
-      - tabnine
-      - ai pair programming
-      - vibe coding
-      - ai developer
-      - windsurf
+      - bootstrapped saas
+      - bootstrapping
+      - first paying customer
+      - first 10 customers
+      - product-market fit
+      - PMF
+      - launch strategy
+      - cold outbound
+      - founder-led sales
+      - customer development
+      - mom test
+      - jobs to be done
+      - JTBD
+      - dogfooding
+      - solo founder
+      - one-person business
+      - solopreneur tactics
+      - micro-saas case study
+      - indie launch
+      - shipping fast
 
-  # AI Tools & Automation
-  ai_tools:
+  # Pricing Strategy (NEW)
+  pricing_strategy:
+    weight: 92
+    keywords:
+      - pricing strategy
+      - saas pricing
+      - value-based pricing
+      - usage-based pricing
+      - tier design
+      - pricing page
+      - willingness to pay
+      - price anchoring
+      - annual discount
+      - upgrade conversion
+      - expansion revenue
+      - contraction
+      - churn pricing
+      - freemium
+      - paid trial
+      - pricing experiment
+
+  # Customer Discovery (NEW)
+  customer_discovery:
     weight: 90
     keywords:
-      - ai tools
-      - n8n
-      - workflow automation
-      - zapier
-      - make.com
-      - automation
-      - productivity tools
-      - ai productivity
-      - chatgpt
-      - gpt-4
-      - gpt-5
-      - openai
-      - anthropic
-      - gemini
-      - prompt engineering
-      - prompts
-      - ai workflow
-      - no-code
-      - low-code
-      - automate
-      - bot
-      - script
-      - ai app
-      - ai tool
-      - llm
-      - large language model
-      - neural network
-      - deep learning
-      - machine learning
-      - ml
-      - ai
+      - switch interview
+      - customer interview
+      - problem validation
+      - early adopter
+      - signal vs noise
+      - cohort analysis
+      - retention curve
+      - activation rate
+      - aha moment
+      - first value
+      - onboarding friction
+      - canceled subscription
+      - churn reason
+      - winback
+
+  # Tax & Holding Optimization for BR founders going US (NEW)
+  tax_optimization:
+    weight: 88
+    keywords:
+      - tax optimization
+      - LLC
+      - delaware llc
+      - wyoming llc
+      - C-corp
+      - S-corp
+      - holding structure
+      - international tax
+      - tax treaty
+      - dual taxation
+      - W-8BEN
+      - W-8BEN-E
+      - 1099 NEC
+      - EIN
+      - ITIN
+      - US contractor tax
+      - PJ to US
+      - exterior CNPJ
+      - simples nacional
+      - lucro presumido
+      - lucro real
+      - imposto exterior
+      - holding patrimonial
+      - holding empresarial
+      - dividendos exterior
+      - remessa exterior
+      - PIS COFINS exportação
+    negative_keywords:
+      - tax evasion
+      - offshore scheme
+
+  # Solo Founder US Remote Career (NEW)
+  solo_founder_us_remote:
+    weight: 86
+    keywords:
+      - LATAM to US
+      - latin america remote
+      - remote first
+      - geo arbitrage
+      - timezone overlap
+      - US job remote
+      - $100k remote
+      - $200k remote
+      - $250k remote
+      - staff engineer remote
+      - principal engineer remote
+      - solutions architect remote
+      - tech lead remote
+      - fractional CTO
+      - consultancy package
+      - independent contractor US
+      - dev shop to product
 
   # Developer Tools (CLI focused)
   dev_tools:

@@ -15,6 +15,7 @@ import anthropic
 @dataclass
 class AIScore:
     """Result from AI scoring."""
+
     relevance_score: float  # 0-100
     categories: list[str]
     reasoning: str
@@ -28,42 +29,63 @@ class AIScorer:
     More accurate than keyword matching for nuanced content.
     """
 
-    SYSTEM_PROMPT = """You are an expert content curator for a developer/entrepreneur focused on:
+    SYSTEM_PROMPT = """You are an expert content curator for a solo founder based in Brazil
+scaling to US remote market. The reader has 15 hours per week of discretionary time,
+runs 4 SaaS products (apply-scope launching first), serves 2 client contracts,
+and is interviewing for $10-25K USD/month remote roles. Their priorities, in order:
 
-1. **Wealth Building** (HIGHEST PRIORITY):
-   - Passive income strategies
-   - MicroSaaS and indie hacking
-   - Investment strategies for tech professionals
-   - Building profitable digital products
-   - Reaching millionaire/billionaire level wealth
+1. **Revenue & Bootstrapping** (HIGHEST PRIORITY):
+   - First paying customer playbooks
+   - Bootstrapped SaaS post-mortems with concrete numbers (MRR/ARR/churn)
+   - Solo founder operations under 15h/week constraint
+   - Founder-led sales, cold outbound, customer development
 
-2. **AI/ML Mastery**:
-   - Claude Code, MCP servers, AI agents
-   - Practical AI tool usage
-   - Automation with AI
-   - Prompt engineering
+2. **Pricing & Monetization**:
+   - SaaS pricing strategy, tier design, willingness-to-pay
+   - Value-based vs usage-based pricing experiments
+   - Expansion revenue and contraction prevention
 
-3. **Developer Productivity**:
-   - CLI tools (cross-platform: Windows, Mac)
-   - Automation scripts (Python preferred)
-   - Modern dev tools
-   - Open-source alternatives
+3. **Customer Discovery & Validation**:
+   - Switch interviews (Moesta), problem validation
+   - Cohort analysis, retention curves, activation
+   - Real PMF signals (not vanity)
 
-4. **Software Excellence**:
-   - Architecture patterns
-   - Best practices from senior/staff engineers
-   - System design
+4. **Tax & Holding Optimization (BR to US bridge)**:
+   - LLC structuring (Delaware/Wyoming), C-corp, S-corp tradeoffs
+   - International tax treaties, W-8BEN, dual taxation
+   - Brazilian Simples Nacional / Lucro Presumido / Lucro Real
+   - Holding patrimonial vs holding empresarial
+   - Dividends abroad, PIS/COFINS exportação, remessa exterior
+   - PJ contracting US companies legally and tax-efficiently
 
-5. **Emerging Tech**:
-   - Cutting-edge technology to get ahead
-   - 2025-2026 trends
+5. **LATAM-to-US Remote Career**:
+   - $100K-$300K remote roles for senior/staff engineers from Brazil
+   - Geo arbitrage tactics, timezone overlap negotiation
+   - Solutions architect / fractional CTO / consultancy packaging
+   - Negotiation tactics for foreign hires
 
-Score articles on a 0-100 scale where:
-- 90-100: Must-read, directly applicable to wealth building or cutting-edge AI
-- 70-89: Highly relevant, actionable content
-- 50-69: Interesting but may not be immediately actionable
-- 30-49: Tangentially related
-- 0-29: Not relevant
+6. **AI-as-leverage (NOT AI hype)**:
+   - Concrete automation that saves founder hours
+   - LLM tools applied to revenue or customer ops
+   - Skip generic "AI will change everything" hot takes
+
+7. **Software Excellence (only when relevant to above)**:
+   - Architecture patterns that unlock revenue
+   - Postmortems from senior/staff engineers shipping products
+
+Score articles on a 0-100 scale:
+- 90-100: Must-read. Directly applicable to revenue, pricing, tax, or hiring decisions THIS QUARTER.
+- 70-89: Highly relevant, actionable in next 90 days.
+- 50-69: Useful background but not immediately actionable.
+- 30-49: Tangentially related, low priority.
+- 0-29: Not relevant. Generic AI/tech news, listicles without numbers, motivational fluff.
+
+**Hard penalties (apply to relevance_score):**
+- -20 if article is NOT in English or Portuguese (founder reads EN/PT only)
+- -25 if article is a generic listicle ("10 AI tools you must know", "X reasons you should...")
+  without specific numbers, case studies, or concrete tactics
+- -30 if article is unrelated location/job spam (e.g. "Jobs in Mumbai", "Virtual Office Bangalore")
+- -15 if article is purely motivational / mindset without concrete tactics
 
 Respond in JSON format only."""
 
@@ -94,12 +116,7 @@ Respond with this exact JSON structure:
         self.client = anthropic.Anthropic(api_key=self.api_key)
 
     async def score_article(
-        self,
-        title: str,
-        author: str,
-        publication: str,
-        summary: str,
-        tags: list[str]
+        self, title: str, author: str, publication: str, summary: str, tags: list[str]
     ) -> AIScore:
         """
         Score a single article using Claude.
@@ -113,7 +130,7 @@ Respond with this exact JSON structure:
             author=author,
             publication=publication,
             summary=summary[:1000],  # Limit summary length
-            tags=", ".join(tags)
+            tags=", ".join(tags),
         )
 
         try:
@@ -121,7 +138,7 @@ Respond with this exact JSON structure:
                 model="claude-3-5-haiku-20241022",
                 max_tokens=500,
                 system=self.SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": prompt}]
+                messages=[{"role": "user", "content": prompt}],
             )
 
             # Parse JSON response
@@ -139,7 +156,7 @@ Respond with this exact JSON structure:
                 categories=data.get("categories", []),
                 reasoning=data.get("reasoning", ""),
                 actionable_insights=data.get("actionable_insights", []),
-                wealth_potential=data.get("wealth_potential", "none")
+                wealth_potential=data.get("wealth_potential", "none"),
             )
 
         except Exception as e:
@@ -150,13 +167,11 @@ Respond with this exact JSON structure:
                 categories=["unscored"],
                 reasoning=f"Error during scoring: {str(e)}",
                 actionable_insights=[],
-                wealth_potential="none"
+                wealth_potential="none",
             )
 
     async def batch_score(
-        self,
-        articles: list[dict],
-        batch_size: int = 5
+        self, articles: list[dict], batch_size: int = 5
     ) -> list[AIScore]:
         """
         Score multiple articles in batches.
@@ -167,14 +182,14 @@ Respond with this exact JSON structure:
         scores = []
 
         for i in range(0, len(articles), batch_size):
-            batch = articles[i:i + batch_size]
+            batch = articles[i : i + batch_size]
             tasks = [
                 self.score_article(
                     title=a["title"],
                     author=a["author"],
                     publication=a["publication"],
                     summary=a["summary"],
-                    tags=a.get("tags", [])
+                    tags=a.get("tags", []),
                 )
                 for a in batch
             ]
@@ -233,7 +248,7 @@ class HybridScorer:
                     author=article.author,
                     publication=article.publication,
                     summary=article.summary,
-                    tags=article.tags
+                    tags=article.tags,
                 )
 
                 # Combine scores (60% AI, 40% keyword)
@@ -277,7 +292,9 @@ def estimate_cost(num_articles: int) -> dict:
         "input_cost": f"${input_cost:.4f}",
         "output_cost": f"${output_cost:.4f}",
         "total_cost": f"${total_cost:.4f}",
-        "cost_per_article": f"${total_cost / num_articles:.6f}" if num_articles > 0 else "$0"
+        "cost_per_article": f"${total_cost / num_articles:.6f}"
+        if num_articles > 0
+        else "$0",
     }
 
 
@@ -287,4 +304,6 @@ if __name__ == "__main__":
     print("-" * 40)
     for n in [10, 50, 100, 500]:
         costs = estimate_cost(n)
-        print(f"{n:3d} articles: {costs['total_cost']} ({costs['cost_per_article']}/article)")
+        print(
+            f"{n:3d} articles: {costs['total_cost']} ({costs['cost_per_article']}/article)"
+        )
